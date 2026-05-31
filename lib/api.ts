@@ -67,6 +67,18 @@ export interface VerifyTokenResponse {
   user: User | null
 }
 
+export type IntakeMessage = {
+  role: 'user' | 'assistant'
+  content: string
+}
+
+export interface Agent1ChatResponse {
+  is_complete: boolean
+  next_question: string | null
+  recipient_profile: Record<string, unknown> | null
+  messages: IntakeMessage[]
+}
+
 /**
  * Verify Clerk token and sync user with backend
  */
@@ -93,4 +105,18 @@ export async function getCurrentUser(token: string): Promise<User> {
  */
 export async function healthCheck(): Promise<{ status: string }> {
   return apiRequest<{ status: string }>('/health')
+}
+
+/**
+ * Agent 1 conversational intake
+ */
+export async function runAgent1Chat(
+  token: string,
+  messages: IntakeMessage[]
+): Promise<Agent1ChatResponse> {
+  return apiRequest<Agent1ChatResponse>('/api/v1/agent1/chat', {
+    method: 'POST',
+    token,
+    body: { messages },
+  })
 }
